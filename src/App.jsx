@@ -10,8 +10,6 @@ const Auth = lazy(() => import("./pages/auth"));
 const NotFound = lazy(() => import("./pages/notFound"));
 
 export default function App() {
-  const isAuthenticated = localStorage.getItem("isLogged") || false
-  console.log("isAuthenticated", isAuthenticated)
   return (
     <Provider store={store}>
 
@@ -20,7 +18,7 @@ export default function App() {
         <Routes>
             <Route path="/" element={<Navigate to="/login" replace />} />
             <Route path="/login" element={<Auth />} />
-            <Route element={<ProtectedRoute isAuthenticated={isAuthenticated}/>}>
+            <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/home" element={<Home />} />
 

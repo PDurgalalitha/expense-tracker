@@ -45,6 +45,7 @@ export default function Auth(){
             setLoading(true)
             if(type=='login'){
                 checkUser(navigate, data, users, setValidUser)
+                return;
             } else{
                     createAccount(navigate, data, setValidUser)
             }
