@@ -52,6 +52,7 @@ const TransactionForm = ({ type, onSubmit, loading }) => {
 
   const handleOnBlur = (e)=>{
     const {name, value} = e.target
+    console.log(name, value,'handleonblurr')
      const errorMsg = validateField(name, value);
     if (!errorMsg) {
         setErrors((prev) => {
