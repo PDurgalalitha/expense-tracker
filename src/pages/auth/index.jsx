@@ -1,22 +1,14 @@
-// signup
-
-// mail
-// first name
-// last name
-// password
-
-
-// Login
-// mail
-// password
 import { useDispatch , useSelector } from "react-redux";
 import { Card } from '@mui/material';
 import styles from './index.module.css';
 import { useEffect, useState } from 'react';
 import { getAllUsers, checkUser, createAccount } from '../../services/getAllData';
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import { validateField } from "../../utils/formValidation";
 import { CommonButton } from '../../commonComponents/Button'; 
+import Header from "../../commonComponents/header";
+
+
 export default function Auth(){
     const dispatch = useDispatch();
     const navigate= useNavigate()
@@ -25,6 +17,7 @@ export default function Auth(){
     const [data, setData] = useState({})
     const [isLoading, setLoading] = useState(false)
     const [fieldErrors, setFieldErrors] = useState({})
+    const [isValidUser, setValidUser] = useState('')
     const handleChange=(e, field)=>{
         e.preventDefault()
         setData((prev)=> ({...prev, [field]: e.target.value}))
@@ -34,12 +27,11 @@ export default function Auth(){
         if (!errorMsg) {
             setFieldErrors((prev) => {
             const { [field]: _, ...rest } = prev; 
-            return rest;
+                return rest;
             });
             return; 
         }
         setFieldErrors((prev) => ({ ...prev, [field]: errorMsg }));
-
     };
         console.log('onblurr', fieldErrors)
 
@@ -52,9 +44,9 @@ export default function Auth(){
         if(Object.keys(fieldErrors).length == 0){
             setLoading(true)
             if(type=='login'){
-                checkUser(navigate, data, users)
+                checkUser(navigate, data, users, setValidUser)
             } else{
-                    createAccount(navigate, data)
+                    createAccount(navigate, data, setValidUser)
             }
         }
         setLoading(false)
@@ -63,11 +55,11 @@ export default function Auth(){
     
     return (
         <div  className={styles.container}>
+        <Header open={false} handleDrawerOpen={()=>{}} isShowIcon={false}/>
         <Card variant="outlined" sx={{ width: 360,maxWidth: 360, height: 500, backgroundColor: '#6A795D'}}>
             <div className={styles.cardContainer}>
                 <h5 className={styles.header}>{type === 'login' ? 'Login' : 'Create an account'}</h5>
-           
-                <form className={styles.formContainer} onSubmit={handleSubmit}>
+                <form className={styles.formContainer}>
                    
                    <div className={styles.formFields}>
                   { type=='register' &&
@@ -101,7 +93,7 @@ export default function Auth(){
                     </div>
                     <div className={styles.actions}>
                     <CommonButton
-                        color = '#B2BD7E'
+                        color = '#fff'
                         size = 'medium'
                         loading = {isLoading}
                         disabled = {isLoading}
@@ -109,13 +101,24 @@ export default function Auth(){
                         type = 'submit'
                         className={styles.button}
                         onClick={handleSubmit}
-                    > submit
+                    > submit    
                     </CommonButton>
-                    {type == 'login'? 
-                    <p className={styles.info}>Don't have an account ? <span onClick={()=> setType('register')} className={styles.link}>Create account</span></p>
+                    
+                        <span className={styles.errorTextStyle}>{isValidUser}</span>
+                    
+                    {   
+                    type == 'login'? 
+                    <p className={styles.info}>Don't have an account ? <span onClick={()=> {
+                        setType('register')
+                        setValidUser('')
+                        setData({})
+                    }} className={styles.link}>Create account</span></p>
                         :
-                    <p className={styles.info}>Already have an account ? <span onClick={()=> setType('login')} className={styles.link}>Login</span></p>
-
+                    <p className={styles.info}>Already have an account ? <span onClick={()=> {
+                        setType('login')
+                        setValidUser('')
+                        setData({})
+                    }} className={styles.link}>Login</span></p>
                 }
                 </div>
                 </form>

@@ -1,5 +1,4 @@
 
-import React from "react";
 
 const TransactionTabs = ({ activeTab, onTabChange }) => {
   return (

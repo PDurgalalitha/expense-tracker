@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { PUT } from "../../services/api";
 import "./index.css";
+import { CommonButton } from "../../commonComponents/Button";
+import { apiUrl } from "../../utils/url";
 
 const Profile = () => {
   const [user, setUser] = useState(null);
@@ -122,7 +124,7 @@ const Profile = () => {
       setMessage({ type: "", text: "" });
 
       const response = await PUT(
-        `/users/${user.id}`,
+        `${apiUrl.users}/${user.id}`,
         updatedUser
       );
 
@@ -189,12 +191,12 @@ const Profile = () => {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form >
           <h3>Monthly Budget Allocation</h3>
 
           <p className="profile-description">
             Set how you want to distribute your monthly income.
-            The combined percentage must equal 100%.
+            The combined percentage must equal to 100%.
           </p>
 
           <div className="percentage-fields">
@@ -211,8 +213,7 @@ const Profile = () => {
                 step="any"
                 value={formData.savingsPercentage}
                 onChange={handleChange}
-                placeholder="Enter savings percentage"
-                required
+                
               />
             </div>
 
@@ -229,8 +230,7 @@ const Profile = () => {
                 step="any"
                 value={formData.expensePercentage}
                 onChange={handleChange}
-                placeholder="Enter expense percentage"
-                required
+                
               />
             </div>
 
@@ -247,8 +247,7 @@ const Profile = () => {
                 step="any"
                 value={formData.others}
                 onChange={handleChange}
-                placeholder="Enter other percentage"
-                required
+               
               />
             </div>
           </div>
@@ -273,14 +272,22 @@ const Profile = () => {
               {message.text}
             </p>
           )}
+          
 
-          <button
-            type="submit"
-            className="profile-save-button"
-            disabled={loading}
-          >
-            {loading ? "Saving..." : "Save Changes"}
-          </button>
+
+          <CommonButton
+              color = '#fff'
+              size = 'medium'
+              loading = {loading}
+              disabled = {loading}
+              fullWidth = {true}
+              type = 'submit'
+              className='profile-button'
+              onClick={handleSubmit}
+          > {loading ? "Saving..." : "Save Changes"}
+          </CommonButton>
+
+         
         </form>
       </div>
     </div>

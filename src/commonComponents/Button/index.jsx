@@ -24,8 +24,9 @@ export function CommonButton({
       sx={{
         textTransform: 'none',
         borderRadius: 2,
-        fontWeight: 600,
-        backgroundColor: '#B2BD7E'
+        fontWeight:  variant=='contained'? 600: 400,
+        backgroundColor: variant=='contained'?'#B2BD7E': '#fff',
+        color: color
       }}
     >
       {loading ? (

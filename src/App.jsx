@@ -1,22 +1,5 @@
-// import { useState } from 'react'
-
-// import './App.css'
-
-// function App() {
-
-
-//   return (
-//     <>
-      
-//     </>
-//   )
-// }
-
-// export default App
-
-
 import { Suspense, lazy } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./utils/protectedRoute";
 import { Provider } from "react-redux";
 import { store } from "./store";

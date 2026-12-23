@@ -1,7 +1,8 @@
 
-import React, { useState } from "react";
-
-const today = () => {
+import { useState } from "react";
+import { validateField } from "../../utils/formValidation";
+import { CommonButton } from "../../commonComponents/Button";
+export const today = () => {
   const date = new Date();
   const offset = date.getTimezoneOffset();
 
@@ -48,40 +49,24 @@ const TransactionForm = ({ type, onSubmit, loading }) => {
     }));
   };
 
-  const validate = () => {
-    const newErrors = {};
 
-    if (!formData.title.trim()) {
-      newErrors.title = "Title is required";
+  const handleOnBlur = (e)=>{
+    const {name, value} = e.target
+     const errorMsg = validateField(name, value);
+    if (!errorMsg) {
+        setErrors((prev) => {
+        const { [name]: _, ...rest } = prev; 
+        return rest;
+        });
+        return; 
     }
+    setErrors((prev) => ({ ...prev, [name]: errorMsg }));
 
-    if (
-      !formData.amount ||
-      !Number.isFinite(Number(formData.amount)) ||
-      Number(formData.amount) <= 0
-    ) {
-      newErrors.amount = "Enter a valid amount";
-    }
-
-    if (!formData.date) {
-      newErrors.date = "Date is required";
-    } else if (formData.date > today()) {
-      newErrors.date = "Future dates are not allowed";
-    }
-
-    if (type === "expense" && !formData.category) {
-      newErrors.category = "Please select a category";
-    }
-
-    setErrors(newErrors);
-
-    return Object.keys(newErrors).length === 0;
-  };
-
+  }
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!validate()) return;
+    if (!(Object.keys(errors).length === 0)) return;
 
     const success = await onSubmit({
       ...formData,
@@ -98,7 +83,7 @@ const TransactionForm = ({ type, onSubmit, loading }) => {
   };
 
   return (
-    <form className="transaction-form" onSubmit={handleSubmit}>
+    <form className="transaction-form">
       <div className="form-header">
         <h3>Add New {type === "income" ? "Income" : "Expense"}</h3>
       </div>
@@ -114,6 +99,7 @@ const TransactionForm = ({ type, onSubmit, loading }) => {
             placeholder="Enter transaction title"
             value={formData.title}
             onChange={handleChange}
+            onBlur={handleOnBlur}
           />
 
           {errors.title && (
@@ -133,6 +119,8 @@ const TransactionForm = ({ type, onSubmit, loading }) => {
             step="0.01"
             value={formData.amount}
             onChange={handleChange}
+            onBlur={handleOnBlur}
+
           />
 
           {errors.amount && (
@@ -150,6 +138,8 @@ const TransactionForm = ({ type, onSubmit, loading }) => {
             max={today()}
             value={formData.date}
             onChange={handleChange}
+            onBlur={handleOnBlur}
+
           />
 
           {errors.date && (
@@ -166,6 +156,8 @@ const TransactionForm = ({ type, onSubmit, loading }) => {
               name="category"
               value={formData.category}
               onChange={handleChange}
+            onBlur={handleOnBlur}
+              
             >
               <option value="">Select category</option>
 
@@ -192,15 +184,20 @@ const TransactionForm = ({ type, onSubmit, loading }) => {
       />
 
       <div className="form-actions">
-        <button
-          type="submit"
+
+        <CommonButton
+          color = '#fff'
+          size = 'medium'
+          loading = {loading}
+          disabled = {loading}
+          fullWidth = {false}
+          type = 'submit'
           className={`submit-btn ${type}`}
-          disabled={loading}
-        >
-          {loading
-            ? "Saving..."
-            : `Add ${type === "income" ? "Income" : "Expense"}`}
-        </button>
+          onClick={handleSubmit}
+      > 
+          Add {type === "income" ? "Income" : "Expense"}
+      </CommonButton>
+        
       </div>
     </form>
   );

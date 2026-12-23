@@ -1,4 +1,6 @@
-export const validateField = (field, value) => {
+import { today } from "../components/transactionForm";
+
+export const validateField = (field, value, type='') => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const nameRegex = /^[A-Za-z\s'-]{2,}$/;
 
@@ -22,7 +24,26 @@ export const validateField = (field, value) => {
       if (!value) return 'Password is required.';
       if (value.length < 6) return 'Password must be at least 6 characters.';
       return;
-
+    case 'title':
+      if (!value.trim()) return "Title is required";
+      return;
+    case 'amount':
+      if (
+      !value ||
+      !Number.isFinite(Number(value)) ||
+      Number(value) <= 0
+    ) return "Enter a valid amount"
+    case 'date':
+      if (!value) {
+      return "Date is required";
+    } else if (value > today()) {
+      return "Future dates are not allowed";
+    } 
+    return;
+    case 'category':
+      if(type=='expense' &&!value) return "Please select a category"
+      return;
+    
     default:
       return;
   }

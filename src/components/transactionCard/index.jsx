@@ -1,5 +1,6 @@
 
-import React from "react";
+import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
+import CallReceivedIcon from '@mui/icons-material/CallReceived';
 
 const TransactionCard = ({ transaction }) => {
   const isIncome =
@@ -17,7 +18,7 @@ const TransactionCard = ({ transaction }) => {
     <div className="transaction-card">
       <div className="transaction-info">
         <div className={`transaction-icon ${isIncome ? "income" : "expense"}`}>
-          {isIncome ? "↗" : "↙"}
+          {isIncome ? <ArrowOutwardIcon/> : <CallReceivedIcon/>}
         </div>
 
         <div>

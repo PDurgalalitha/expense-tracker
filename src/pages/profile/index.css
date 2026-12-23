@@ -151,22 +151,20 @@
   color: #b76a00;
 }
 
-.profile-save-button {
+.profile-button {
   width: 100%;
   margin-top: 22px;
   padding: 13px;
   border: none;
   border-radius: 7px;
-  background: #6558c5;
-  color: white;
+  /* background: #B2BD7E;  */
+  /* color: white; */
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 300;
   cursor: pointer;
 }
 
-.profile-save-button:hover {
-  background: #5144ad;
-}
+
 
 .profile-save-button:disabled {
   opacity: 0.6;

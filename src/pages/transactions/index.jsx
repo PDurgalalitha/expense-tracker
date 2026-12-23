@@ -1,56 +1,25 @@
 
 
 import { useEffect, useMemo, useState } from "react";
-
+import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
+import CallReceivedIcon from '@mui/icons-material/CallReceived';
 import { GET, POST} from "../../services/api.js";
-
+import { formatCurrency, getMonthYear, isCurrentMonth, sortTransactions } from "../../utils/helper.js";
 import TransactionTabs from "../../components/transactionTabs/index.jsx";
 import TransactionForm from "../../components/transactionForm";
 import TransactionList from "../../components/transactionList/index.jsx";
-
-
 import "./index.css";
+import { apiUrl } from "../../utils/url.js";
+import { CommonButton } from "../../commonComponents/Button/index.jsx";
+const userDetails = JSON.parse(localStorage.getItem("userDetails"));
 
-const API_ENDPOINT = "/transactions";
-const CURRENT_USER_ID = "1";
 
-const formatCurrency = (amount) => {
-  return Number(amount).toLocaleString("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  });
-};
-
-const getMonthYear = (date) => {
-  return new Date(date).toLocaleDateString("en-IN", {
-    month: "long",
-    year: "numeric",
-  });
-};
-
-const isCurrentMonth = (date) => {
-  const transactionDate = new Date(date);
-  const today = new Date();
-
-  return (
-    transactionDate.getMonth() === today.getMonth() &&
-    transactionDate.getFullYear() === today.getFullYear()
-  );
-};
-
-const sortTransactions = (transactions) => {
-  return [...transactions].sort(
-    (a, b) => new Date(b.date) - new Date(a.date)
-  );
-};
 
 const Transactions = () => {
   const [activeTab, setActiveTab] = useState("income");
 
   // current = current month, all = all transactions
   const [viewMode, setViewMode] = useState("current");
-
   const [transactions, setTransactions] = useState([]);
 
   const [loading, setLoading] = useState(false);
@@ -69,11 +38,11 @@ const Transactions = () => {
       setLoading(true);
       setError("");
 
-      const response = await GET(API_ENDPOINT);
+      const response = await GET(apiUrl.transaction);
 
       const userTransactions = response.data
         .filter(
-          (item) => String(item.userId) === CURRENT_USER_ID
+          (item) => String(item.userId) === userDetails.id
         )
         .map((item) => ({
           ...item,
@@ -168,14 +137,18 @@ const Transactions = () => {
     endDate,
   ]);
 
-  // Calculate total based on currently displayed transactions
   const totalAmount = useMemo(() => {
-    return filteredTransactions.reduce(
-      (total, transaction) =>
-        total + Number(transaction.amount || 0),
+  const currentMonthTransactions = transactions.filter((transaction) =>
+    isCurrentMonth(transaction.date)
+  );
+
+  return currentMonthTransactions
+    .filter((transaction) => transaction.transactionType === activeTab)
+    .reduce(
+      (total, transaction) => total + Number(transaction.amount || 0),
       0
     );
-  }, [filteredTransactions]);
+    }, [transactions, activeTab]);
 
   // Available expense categories
   const expenseCategories = useMemo(() => {
@@ -191,7 +164,7 @@ const Transactions = () => {
       ),
     ].sort();
   }, [transactions]);
-
+  console.log("Expense Categories", expenseCategories)
   // Add transaction
   const handleAddTransaction = async (formData) => {
     try {
@@ -211,11 +184,11 @@ const Transactions = () => {
           ? formData.category
           : "",
         transactionType: activeTab,
-        userId: CURRENT_USER_ID,
+        userId: userDetails.id,
         createdAt: new Date().toISOString(),
       };
 
-      const response = await POST(API_ENDPOINT, payload);
+      const response = await POST(apiUrl.transaction, payload);
 
       const newTransaction = {
         ...response.data,
@@ -278,7 +251,7 @@ const Transactions = () => {
       {/* Success notification */}
       {successMessage && (
         <div className="success-message" role="status">
-          <span className="success-check">✓</span>
+          
           {successMessage}
           <button
             type="button"
@@ -299,16 +272,13 @@ const Transactions = () => {
 
           <h2>{formatCurrency(totalAmount)}</h2>
 
-          <span>
-            {viewMode === "current"
-              ? currentMonth
-              : "All transactions"}
-          </span>
-        </div>
+          <span>{currentMonth}</span>
 
-        <div className="total-icon">
-          {activeTab === "income" ? "↗" : "↙"}
         </div>
+        <div className="total-icon">
+          {activeTab === "income" ? <ArrowOutwardIcon/> : <CallReceivedIcon/>}
+        </div>
+       
       </div>
 
       {/* Add transaction form */}
@@ -343,25 +313,35 @@ const Transactions = () => {
 
         {/* View all links */}
         <div className="view-all-links">
-          <button
-            type="button"
+          <CommonButton
+            variant={'text'}
+            color = '#6A795D'
+            size = 'medium'
+            loading = {false}
+            disabled = {false}
+            fullWidth = {false}
+            type = 'button'
             className={activeTab === "income" && viewMode === "all"
               ? "view-all-link active"
               : "view-all-link"}
             onClick={() => handleViewAll("income")}
-          >
-            View all incomes →
-          </button>
-
-          <button
-            type="button"
+        > View all incomes
+        </CommonButton>
+        <CommonButton
+            variant={'text'}
+            color = '#6A795D'
+            size = 'medium'
+            loading = {false}
+            disabled = {false}
+            fullWidth = {false}
+            type = 'button'
             className={activeTab === "expense" && viewMode === "all"
               ? "view-all-link active"
               : "view-all-link"}
             onClick={() => handleViewAll("expense")}
-          >
-            View all expenses →
-          </button>
+        > View all expenses
+        </CommonButton>
+        
         </div>
 
         {/* Expense filters - only when viewing all expenses */}
